@@ -896,9 +896,8 @@
     move(no, yes, 1, point);
   }
 
-// Desktop: Run away when the mouse enters the No button.
+// Desktop: Keep running whenever the mouse approaches No.
 no.addEventListener("mouseenter", (event) => {
-  if (accepted || no.classList.contains("running")) return;
   noRuns(event);
 });
 
