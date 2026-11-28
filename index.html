@@ -899,14 +899,14 @@
 // Desktop: No runs away when the cursor hovers over it.
 no.addEventListener("pointerenter", (event) => {
   if (event.pointerType === "mouse") {
-    noRuns();
+    noRuns(event);
   }
 });
 
 // Mobile: No runs away when touched.
 no.addEventListener("pointerdown", (event) => {
   if (event.pointerType !== "mouse") {
-    noRuns();
+    noRuns(event);
   }
 });
 
