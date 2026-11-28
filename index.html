@@ -36,9 +36,11 @@
   }
 
   .card {
+    position: relative;
+    z-index: 2;
     width: 100%;
     max-width: 430px;
-    padding: 42px 26px;
+    padding: 34px 26px 38px;
     background: var(--white);
     border: 1px solid rgba(184, 92, 112, .10);
     border-radius: 30px;
@@ -46,10 +48,103 @@
     animation: cardIn .65s cubic-bezier(.2,.8,.2,1) both;
   }
 
-  .emoji {
-    font-size: 72px;
+  .eyebrow {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 18px;
+    color: var(--deep-rose);
+    font-size: 11px;
+    font-weight: 800;
+    letter-spacing: 2.5px;
+  }
+
+  .eyebrow::before, .eyebrow::after {
+    content: "";
+    width: 20px;
+    height: 1px;
+    background: var(--rose);
+  }
+
+  .envelope-wrap {
+    width: 154px;
+    height: 112px;
+    margin: 0 auto 20px;
+    position: relative;
+    filter: drop-shadow(0 10px 12px rgba(184, 92, 112, .16));
+    animation: envelopeFloat 3.2s ease-in-out infinite;
+  }
+
+  .envelope {
+    position: absolute;
+    inset: 15px 4px 0;
+    overflow: hidden;
+    border: 1px solid #e9a9b5;
+    border-radius: 9px;
+    background: linear-gradient(145deg, #fff9f8, #f6cbd4);
+  }
+
+  .envelope::before, .envelope::after {
+    content: "";
+    position: absolute;
+    bottom: -1px;
+    width: 0;
+    height: 0;
+    border-style: solid;
+  }
+
+  .envelope::before {
+    left: -1px;
+    border-width: 0 0 78px 76px;
+    border-color: transparent transparent #f2c0cb transparent;
+  }
+
+  .envelope::after {
+    right: -1px;
+    border-width: 0 76px 78px 0;
+    border-color: transparent transparent #f7d4db transparent;
+  }
+
+  .envelope-flap {
+    position: absolute;
+    z-index: 2;
+    top: 15px;
+    left: 4px;
+    width: 146px;
+    height: 74px;
+    background: #f9dce2;
+    clip-path: polygon(0 0, 100% 0, 50% 100%);
+    border-radius: 8px 8px 0 0;
+  }
+
+  .wax-seal {
+    position: absolute;
+    z-index: 3;
+    left: 50%;
+    top: 53px;
+    width: 37px;
+    height: 37px;
+    display: grid;
+    place-items: center;
+    transform: translateX(-50%);
+    border: 2px solid #d88a99;
+    border-radius: 50%;
+    background: radial-gradient(circle at 35% 28%, #efb1bd, #bd5d73 78%);
+    color: #fff8f7;
+    font-size: 19px;
+    box-shadow: 0 3px 7px rgba(133, 65, 82, .2);
+  }
+
+  .card > .emoji {
+    font-size: 43px;
+    line-height: 1;
+    margin: 0 0 10px;
+  }
+
+  .popup .emoji {
+    font-size: 62px;
     line-height: 1.2;
-    margin-bottom: 16px;
+    margin-bottom: 8px;
   }
 
   h1 {
@@ -92,6 +187,13 @@
     outline-offset: 4px;
   }
 
+  #yes {
+    --yes-scale: 1;
+    transform: scale(var(--yes-scale));
+    transform-origin: center;
+    transition: transform .28s cubic-bezier(.2,.8,.2,1), box-shadow .2s ease, background .2s ease;
+  }
+
   #yes, #ok, #okCry, #okHappy {
     background: var(--deep-rose);
     color: #fff;
@@ -100,8 +202,15 @@
 
   #yes:hover, #ok:hover, #okCry:hover, #okHappy:hover {
     background: #a94d63;
-    transform: translateY(-2px);
     box-shadow: 0 10px 20px rgba(184, 92, 112, .28);
+  }
+
+  #yes:hover {
+    transform: translateY(-2px) scale(var(--yes-scale));
+  }
+
+  #ok:hover, #okCry:hover, #okHappy:hover {
+    transform: translateY(-2px);
   }
 
   #no {
@@ -131,14 +240,46 @@
   .overlay.show { display: flex; }
 
   .popup {
+    position: relative;
     width: 100%;
     max-width: 350px;
-    padding: 30px 24px;
-    background: var(--white);
-    border: 1px solid rgba(184, 92, 112, .12);
-    border-radius: 28px;
+    padding: 42px 24px 30px;
+    background:
+      linear-gradient(rgba(255,255,255,.97), rgba(255,255,255,.97)),
+      repeating-linear-gradient(0deg, transparent 0 27px, rgba(233,154,170,.12) 28px);
+    border: 1px solid rgba(184, 92, 112, .18);
+    border-radius: 8px 8px 25px 25px;
     box-shadow: 0 18px 55px rgba(73, 52, 58, .20);
     animation: pop .35s cubic-bezier(.2,.8,.2,1);
+  }
+
+  .popup::before {
+    content: "A LITTLE LOVE NOTE";
+    position: absolute;
+    top: 15px;
+    left: 0;
+    right: 0;
+    color: #c47a89;
+    font-size: 9px;
+    font-weight: 800;
+    letter-spacing: 2.4px;
+  }
+
+  .popup::after {
+    content: "♡";
+    position: absolute;
+    top: -15px;
+    right: 17px;
+    width: 34px;
+    height: 34px;
+    display: grid;
+    place-items: center;
+    border: 3px solid #fff;
+    border-radius: 50%;
+    background: var(--deep-rose);
+    color: white;
+    font-size: 18px;
+    box-shadow: 0 3px 10px rgba(73,52,58,.15);
   }
 
   .popup .emoji {
@@ -256,6 +397,42 @@
     to { transform: translateY(-120vh) rotate(360deg); }
   }
 
+  .ambient-heart {
+    position: fixed;
+    z-index: 0;
+    bottom: -45px;
+    pointer-events: none;
+    color: rgba(184, 92, 112, .24);
+    animation: ambientFloat linear infinite;
+  }
+
+  @keyframes ambientFloat {
+    0% { transform: translate3d(0, 0, 0) rotate(0deg); opacity: 0; }
+    12% { opacity: .7; }
+    85% { opacity: .5; }
+    100% { transform: translate3d(35px, -115vh, 0) rotate(35deg); opacity: 0; }
+  }
+
+  .confetti-piece {
+    position: fixed;
+    z-index: 30;
+    top: -18px;
+    width: 9px;
+    height: 14px;
+    pointer-events: none;
+    border-radius: 2px;
+    animation: confettiFall linear forwards;
+  }
+
+  @keyframes confettiFall {
+    to { transform: translate3d(var(--drift), 110vh, 0) rotate(780deg); opacity: .9; }
+  }
+
+  @keyframes envelopeFloat {
+    0%, 100% { transform: translateY(0) rotate(-1deg); }
+    50% { transform: translateY(-6px) rotate(1deg); }
+  }
+
   @media (max-width: 380px) {
     .card { padding: 34px 18px; }
     .buttons { gap: 12px; }
@@ -275,9 +452,18 @@
 <body>
 
 <main class="card">
+  <div class="eyebrow">A LITTLE SURPRISE <span>♡ 01 / 01</span></div>
+
+  <div class="envelope-wrap" aria-hidden="true">
+    <div class="envelope"></div>
+    <div class="envelope-flap"></div>
+    <div class="wax-seal">♥</div>
+  </div>
+
   <div class="emoji" id="emoji">🥺</div>
   <h1 id="question">Will you be my date?</h1>
   <p id="message" aria-live="polite">Please choose wisely...</p>
+
   <div class="buttons" id="buttons">
     <button id="yes" type="button">Yes 💖</button>
     <button id="no" type="button">No 🙈</button>
@@ -296,6 +482,7 @@
 <!-- Crying-cat scene after enough time has passed since the first No -->
 <div class="overlay" id="cry">
   <div id="pleases" aria-hidden="true"></div>
+
   <div class="popup" role="dialog" aria-modal="true" aria-labelledby="cryTitle">
     <svg id="catDrawing" viewBox="0 0 200 180" role="img" aria-label="A crying orange cat">
       <path d="M40 80 L35 15 L85 45 Z M160 80 L165 15 L115 45 Z" fill="#f4a94e"/>
@@ -313,6 +500,7 @@
       <path class="tear" d="M65 112 q-10 16 0 20 q10 -4 0 -20" fill="#4fb8ff"/>
       <path class="tear two" d="M135 112 q-10 16 0 20 q10 -4 0 -20" fill="#4fb8ff"/>
     </svg>
+
     <h2 id="cryTitle">Pleaseee? 😿</h2>
     <button id="okCry" type="button">Okay, send my YES 💖</button>
   </div>
@@ -334,6 +522,7 @@
       <path d="M25 45 l5 -10 5 10 10 5 -10 5 -5 10 -5 -10 -10 -5z" fill="#e99aaa"/>
       <path d="M165 42 l4 -8 4 8 8 4 -8 4 -4 8 -4 -8 -8 -4z" fill="#e99aaa"/>
     </svg>
+
     <h2 id="happyTitle">HEHEHE! 😏</h2>
     <p>I knew you would say YES!<br><br>You really thought you could escape this date? Try harder next time. 😈💗</p>
     <button id="okHappy" type="button">Okay, you got me! 💕</button>
@@ -381,6 +570,24 @@
   let lastRun = 0;
   let cryTimer;
   let accepted = false;
+
+  // Quiet, slow-moving hearts in the background.
+  function createAmbientHearts() {
+    const symbols = ["♡", "♥", "ღ"];
+
+    for (let i = 0; i < 13; i++) {
+      const heart = document.createElement("span");
+      heart.className = "ambient-heart";
+      heart.textContent = symbols[i % symbols.length];
+      heart.style.left = Math.random() * 100 + "vw";
+      heart.style.fontSize = 13 + Math.random() * 18 + "px";
+      heart.style.animationDuration = 13 + Math.random() * 15 + "s";
+      heart.style.animationDelay = -Math.random() * 24 + "s";
+      document.body.appendChild(heart);
+    }
+  }
+
+  createAmbientHearts();
 
   function showCry() {
     if (accepted) return;
@@ -497,12 +704,13 @@
     lastRun = now;
 
     noTries++;
+
     if (noTries === 1) {
       cryTimer = setTimeout(showCry, cryAfter);
     }
 
     message.textContent = teases[(noTries - 1) % teases.length];
-    yes.style.transform = "scale(" + yesScale() + ")";
+    yes.style.setProperty("--yes-scale", yesScale());
 
     const point = event.clientX ? { x: event.clientX, y: event.clientY } : null;
     move(no, yes, 1, point);
@@ -560,6 +768,9 @@
   }
 
   function finishCelebration() {
+    document.querySelector(".eyebrow")?.remove();
+    document.querySelector(".envelope-wrap")?.remove();
+
     document.getElementById("emoji").textContent = "🥰";
     document.getElementById("question").textContent = finalTitle;
     message.textContent = finalMessage;
@@ -570,6 +781,22 @@
 
     sendAnswer();
 
+    // A little burst of confetti layered with the original floating hearts.
+    const confettiColors = ["#e99aaa", "#b85c70", "#f8dde3", "#f4c66a", "#ffffff"];
+
+    for (let i = 0; i < 90; i++) {
+      const piece = document.createElement("span");
+      piece.className = "confetti-piece";
+      piece.style.left = Math.random() * 100 + "vw";
+      piece.style.background = confettiColors[i % confettiColors.length];
+      piece.style.setProperty("--drift", (Math.random() * 180 - 90) + "px");
+      piece.style.animationDuration = 3 + Math.random() * 3 + "s";
+      piece.style.animationDelay = Math.random() * .8 + "s";
+
+      document.body.appendChild(piece);
+      piece.addEventListener("animationend", () => piece.remove());
+    }
+
     for (let i = 0; i < 60; i++) {
       const heart = document.createElement("div");
       heart.className = "heart";
@@ -578,6 +805,7 @@
       heart.style.fontSize = 18 + Math.random() * 28 + "px";
       heart.style.animationDuration = 3 + Math.random() * 3 + "s";
       heart.style.animationDelay = Math.random() * 2 + "s";
+
       document.body.appendChild(heart);
       heart.addEventListener("animationend", () => heart.remove());
     }
