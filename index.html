@@ -896,19 +896,15 @@
     move(no, yes, 1, point);
   }
 
-// Desktop: No runs away when the cursor hovers over it.
-no.addEventListener("pointerenter", (event) => {
-  if (event.pointerType === "mouse") {
-    noRuns(event);
-  }
+// Desktop: Run away when the mouse enters the No button.
+no.addEventListener("mouseenter", (event) => {
+  noRuns(event);
 });
 
-// Mobile: No runs away when touched.
-no.addEventListener("pointerdown", (event) => {
-  if (event.pointerType !== "mouse") {
-    noRuns(event);
-  }
-});
+// Mobile: Run away when the No button is touched.
+no.addEventListener("touchstart", (event) => {
+  noRuns(event);
+}, { passive: false });
 
   yes.addEventListener("click", () => {
     if (yesBusy || accepted || Date.now() - lastRun < 400) return;
