@@ -1,3 +1,4 @@
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -194,13 +195,13 @@
     transition: transform .28s cubic-bezier(.2,.8,.2,1), box-shadow .2s ease, background .2s ease;
   }
 
-  #yes, #ok, #okCry, #okHappy {
+  #yes, #ok, #okCry, #okHappy, #sendNote {
     background: var(--deep-rose);
     color: #fff;
     box-shadow: 0 7px 16px rgba(184, 92, 112, .22);
   }
 
-  #yes:hover, #ok:hover, #okCry:hover, #okHappy:hover {
+  #yes:hover, #ok:hover, #okCry:hover, #okHappy:hover, #sendNote:hover {
     background: #a94d63;
     box-shadow: 0 10px 20px rgba(184, 92, 112, .28);
   }
@@ -209,11 +210,11 @@
     transform: translateY(-2px) scale(var(--yes-scale));
   }
 
-  #ok:hover, #okCry:hover, #okHappy:hover {
+  #ok:hover, #okCry:hover, #okHappy:hover, #sendNote:hover {
     transform: translateY(-2px);
   }
 
-  #no {
+  #no, #skipNote {
     background: #f1eeee;
     color: #665b5f;
   }
@@ -298,6 +299,86 @@
     font-size: 16px;
     margin: -8px 0 22px;
     min-height: 0;
+  }
+
+  /* Optional message popup */
+  #messagePrompt {
+    z-index: 40;
+  }
+
+  #messagePrompt .popup {
+    max-width: 390px;
+    padding: 43px 24px 28px;
+  }
+
+  #messagePrompt .emoji {
+    font-size: 48px;
+    margin-bottom: 5px;
+  }
+
+  #messagePrompt h2 {
+    margin: 8px 0 10px;
+    font-size: 25px;
+  }
+
+  #messagePrompt .note-description {
+    font-size: 14px;
+    line-height: 1.5;
+    min-height: 0;
+    margin: 0 0 17px;
+    color: var(--muted);
+  }
+
+  #loveNote {
+    display: block;
+    width: 100%;
+    min-height: 125px;
+    resize: vertical;
+    padding: 14px;
+    border: 1px solid #edc3cc;
+    border-radius: 13px;
+    outline: none;
+    background: #fffaf9;
+    color: var(--text);
+    font: 15px/1.6 "Trebuchet MS", system-ui, sans-serif;
+    box-shadow: inset 0 2px 5px rgba(184, 92, 112, .05);
+    margin-bottom: 9px;
+  }
+
+  #loveNote::placeholder {
+    color: #b69da3;
+  }
+
+  #loveNote:focus {
+    border-color: var(--rose);
+    box-shadow: 0 0 0 3px rgba(233, 154, 170, .15);
+  }
+
+  .note-status {
+    min-height: 20px;
+    margin: 0 0 12px;
+    font-size: 12px;
+    line-height: 1.4;
+    color: var(--deep-rose);
+  }
+
+  .note-buttons {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: 10px;
+    flex-wrap: wrap;
+  }
+
+  .note-buttons button {
+    min-width: 0;
+    padding: 12px 17px;
+    font-size: 14px;
+  }
+
+  #sendNote:disabled {
+    opacity: .65;
+    cursor: wait;
   }
 
   @keyframes pop {
@@ -437,6 +518,8 @@
     .card { padding: 34px 18px; }
     .buttons { gap: 12px; }
     button { min-width: 104px; padding: 13px 18px; }
+    #messagePrompt .popup { padding: 42px 18px 24px; }
+    .note-buttons { gap: 8px; }
   }
 
   @media (prefers-reduced-motion: reduce) {
@@ -452,7 +535,7 @@
 <body>
 
 <main class="card">
-  <div class="eyebrow">A LITTLE SURPRISE <span>♡</div>
+  <div class="eyebrow">A LITTLE SURPRISE <span>♡</span></div>
 
   <div class="envelope-wrap" aria-hidden="true">
     <div class="envelope"></div>
@@ -529,6 +612,29 @@
   </div>
 </div>
 
+<!-- Optional message popup after the YES celebration -->
+<div class="overlay" id="messagePrompt">
+  <div class="popup" role="dialog" aria-modal="true" aria-labelledby="noteTitle">
+    <div class="emoji">💌</div>
+    <h2 id="noteTitle">One more little thing...</h2>
+    <p class="note-description">Would you like to leave me a message? 🥺</p>
+
+    <textarea
+      id="loveNote"
+      maxlength="2000"
+      placeholder="Write something for me..."
+      aria-label="Your message"
+    ></textarea>
+
+    <p class="note-status" id="noteStatus" aria-live="polite"></p>
+
+    <div class="note-buttons">
+      <button id="sendNote" type="button">Send message 💌</button>
+      <button id="skipNote" type="button">No 🥺</button>
+    </div>
+  </div>
+</div>
+
 <script>
   // ✏️ EDIT YOUR TEXT HERE
   const teases = [
@@ -549,11 +655,11 @@
 
   const accessKey = "e8f2a79f-fc36-43f6-a20d-3fe8d58b21a9";
 
-  const cryAfter = 10000; // Crying cat appears 10 seconds after her first No.
+  const cryAfter = 10000;
   const finalTitle = "YAY!! 🎉";
   const finalMessage = "It's a date! See you beautiful 💕";
-  const yesRunsNeeded = 2; // Yes runs this many times before it gives up.
-  const yesDelay = 500;    // Wait before Yes runs (milliseconds).
+  const yesRunsNeeded = 2;
+  const yesDelay = 500;
 
   const yes = document.getElementById("yes");
   const no = document.getElementById("no");
@@ -561,6 +667,7 @@
   const overlay = document.getElementById("overlay");
   const cry = document.getElementById("cry");
   const happy = document.getElementById("happy");
+  const messagePrompt = document.getElementById("messagePrompt");
 
   let noTries = 0;
   let yesClicks = 0;
@@ -662,44 +769,108 @@
     button.style.top = y + (h - button.offsetHeight) / 2 + "px";
   }
 
-  // Send an email notification if a Web3Forms access key has been added.
-  // The final romantic message stays on screen whether email is configured or not.
-async function sendAnswer() {
-  if (accessKey === "YOUR_ACCESS_KEY_HERE") {
-    console.error("Web3Forms access key is missing.");
-    return;
-  }
-
-  try {
-    const response = await fetch("https://api.web3forms.com/submit", {
-      method: "POST",
-      headers: {
-        "Content-Type": "application/json",
-        "Accept": "application/json"
-      },
-      body: JSON.stringify({
-        access_key: accessKey,
-        subject: "SHE SAID YES! 💖",
-        from_name: "Date101",
-        message:
-          "She said YES to your date! She pressed No " +
-          noTries +
-          " time(s). Sent: " +
-          new Date().toLocaleString()
-      })
-    });
-
-    const result = await response.json();
-
-    if (result.success) {
-      console.log("Email notification sent successfully!", result);
-    } else {
-      console.error("Web3Forms rejected the submission:", result);
+  // Send the YES notification through Web3Forms.
+  async function sendAnswer() {
+    if (accessKey === "YOUR_ACCESS_KEY_HERE") {
+      console.error("Web3Forms access key is missing.");
+      return;
     }
-  } catch (error) {
-    console.error("Failed to send email notification:", error);
+
+    try {
+      const response = await fetch("https://api.web3forms.com/submit", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          "Accept": "application/json"
+        },
+        body: JSON.stringify({
+          access_key: accessKey,
+          subject: "SHE SAID YES! 💖",
+          from_name: "Date101",
+          message:
+            "She said YES to your date! She pressed No " +
+            noTries +
+            " time(s). Sent: " +
+            new Date().toLocaleString()
+        })
+      });
+
+      const result = await response.json();
+
+      if (result.success) {
+        console.log("YES notification sent successfully!", result);
+      } else {
+        console.error("Web3Forms rejected the YES notification:", result);
+      }
+    } catch (error) {
+      console.error("Failed to send YES notification:", error);
+    }
   }
-}
+
+  // Send her optional personal message to the same registered email.
+  async function sendLoveNote() {
+    const note = document.getElementById("loveNote").value.trim();
+    const sendButton = document.getElementById("sendNote");
+    const status = document.getElementById("noteStatus");
+
+    if (!note) {
+      status.textContent = "Write a little something first 🥺";
+      document.getElementById("loveNote").focus();
+      return;
+    }
+
+    if (accessKey === "YOUR_ACCESS_KEY_HERE") {
+      status.textContent = "The message service isn't configured yet.";
+      return;
+    }
+
+    sendButton.disabled = true;
+    sendButton.textContent = "Sending... 💗";
+    status.textContent = "Sending your little note...";
+
+    try {
+      const response = await fetch("https://api.web3forms.com/submit", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          "Accept": "application/json"
+        },
+        body: JSON.stringify({
+          access_key: accessKey,
+          subject: "A LITTLE MESSAGE FOR YOU 💌",
+          from_name: "Date101 - Her Love Note",
+          message:
+            "She left you a little message! 💗\n\n" +
+            "Her message:\n" + note +
+            "\n\n-------------------------\n" +
+            "Date accepted: YES 💖\n" +
+            "Number of No attempts: " + noTries +
+            "\nMessage sent: " + new Date().toLocaleString()
+        })
+      });
+
+      const result = await response.json();
+
+      if (response.ok && result.success) {
+        status.textContent = "Your message has been sent! Thank you 💗";
+        sendButton.textContent = "Sent successfully 💌";
+
+        setTimeout(() => {
+          messagePrompt.classList.remove("show");
+        }, 1800);
+      } else {
+        console.error("Web3Forms message error:", result);
+        status.textContent = "Oops! Your message couldn't be sent. Please try again.";
+        sendButton.disabled = false;
+        sendButton.textContent = "Try again 💌";
+      }
+    } catch (error) {
+      console.error("Failed to send love note:", error);
+      status.textContent = "Something went wrong. Please try again.";
+      sendButton.disabled = false;
+      sendButton.textContent = "Try again 💌";
+    }
+  }
 
   function yesScale() {
     return Math.min(1 + noTries * 0.08, 1.6);
@@ -769,7 +940,6 @@ async function sendAnswer() {
     clearTimeout(cryTimer);
     cry.classList.remove("show");
 
-    // Remove the wall of "please" text so it does not show behind the happy-cat popup.
     document.getElementById("pleases").replaceChildren();
 
     happy.classList.add("show");
@@ -788,6 +958,7 @@ async function sendAnswer() {
     yes.remove();
     no.remove();
 
+    // Send the original YES notification.
     sendAnswer();
 
     // A little burst of confetti layered with the original floating hearts.
@@ -818,11 +989,24 @@ async function sendAnswer() {
       document.body.appendChild(heart);
       heart.addEventListener("animationend", () => heart.remove());
     }
+
+    // Let the celebration appear first, then show the optional message prompt.
+    setTimeout(() => {
+      messagePrompt.classList.add("show");
+      document.getElementById("loveNote").focus();
+    }, 1800);
   }
 
   document.getElementById("ok").addEventListener("click", accept);
   document.getElementById("okCry").addEventListener("click", showHappyPopup);
   document.getElementById("okHappy").addEventListener("click", accept);
+
+  document.getElementById("sendNote").addEventListener("click", sendLoveNote);
+
+  // No simply closes the optional prompt. It does not send an email.
+  document.getElementById("skipNote").addEventListener("click", () => {
+    messagePrompt.classList.remove("show");
+  });
 </script>
 </body>
 </html>
