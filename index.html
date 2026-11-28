@@ -3,9 +3,21 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#fff5f2">
 <title>I have a question 💌</title>
 <style>
+  :root {
+    --cream: #fff5f2;
+    --white: #ffffff;
+    --blush: #f8dde3;
+    --rose: #e99aaa;
+    --deep-rose: #b85c70;
+    --text: #49343a;
+    --muted: #806b71;
+  }
+
   * { box-sizing: border-box; margin: 0; padding: 0; }
+
   body {
     min-height: 100vh;
     min-height: 100dvh;
@@ -15,46 +27,94 @@
     padding: 20px;
     overflow: hidden;
     font-family: "Trebuchet MS", system-ui, sans-serif;
-    background: linear-gradient(160deg, #ffe3ec, #ffc2d4);
-    color: #7a1f3d;
+    background:
+      radial-gradient(circle at 15% 20%, rgba(255,255,255,.9) 0 3px, transparent 4px),
+      radial-gradient(circle at 85% 75%, rgba(255,255,255,.8) 0 4px, transparent 5px),
+      linear-gradient(145deg, var(--cream), var(--blush));
+    color: var(--text);
     text-align: center;
   }
+
   .card {
     width: 100%;
-    max-width: 420px;
-    padding: 40px 24px;
-    background: #fff;
-    border-radius: 28px;
-    box-shadow: 0 20px 50px rgba(160, 30, 80, .2);
+    max-width: 430px;
+    padding: 42px 26px;
+    background: var(--white);
+    border: 1px solid rgba(184, 92, 112, .10);
+    border-radius: 30px;
+    box-shadow: 0 22px 60px rgba(133, 65, 82, .14);
+    animation: cardIn .65s cubic-bezier(.2,.8,.2,1) both;
   }
-  .emoji { font-size: 72px; margin-bottom: 16px; }
-  h1 { font-size: 30px; margin-bottom: 12px; }
-  p { font-size: 18px; min-height: 27px; margin-bottom: 32px; }
+
+  .emoji {
+    font-size: 72px;
+    line-height: 1.2;
+    margin-bottom: 16px;
+  }
+
+  h1 {
+    color: var(--deep-rose);
+    font-size: clamp(27px, 7vw, 32px);
+    margin-bottom: 12px;
+  }
+
+  p {
+    color: var(--muted);
+    font-size: 17px;
+    line-height: 1.55;
+    min-height: 27px;
+    margin-bottom: 30px;
+  }
+
   .buttons {
     display: flex;
-    gap: 40px;
+    gap: 22px;
     justify-content: center;
     align-items: center;
-    min-height: 90px;
+    min-height: 58px;
   }
+
   button {
-    min-width: 110px;
-    padding: 14px 28px;
-    font: bold 18px "Trebuchet MS", system-ui, sans-serif;
+    min-width: 112px;
+    padding: 14px 23px;
+    font: bold 16px "Trebuchet MS", system-ui, sans-serif;
     border: none;
     border-radius: 999px;
     cursor: pointer;
     white-space: nowrap;
     touch-action: manipulation;
     user-select: none;
+    transition: transform .2s ease, box-shadow .2s ease, background .2s ease;
   }
-  #yes { background: #e8356d; color: #fff; transition: transform .25s; }
-  #no  { background: #eee; color: #555; }
+
+  button:focus-visible {
+    outline: 3px solid rgba(184, 92, 112, .35);
+    outline-offset: 4px;
+  }
+
+  #yes, #ok, #okCry, #okHappy {
+    background: var(--deep-rose);
+    color: #fff;
+    box-shadow: 0 7px 16px rgba(184, 92, 112, .22);
+  }
+
+  #yes:hover, #ok:hover, #okCry:hover, #okHappy:hover {
+    background: #a94d63;
+    transform: translateY(-2px);
+    box-shadow: 0 10px 20px rgba(184, 92, 112, .28);
+  }
+
+  #no {
+    background: #f1eeee;
+    color: #665b5f;
+  }
+
   button.running {
     position: fixed;
     z-index: 10;
     transition: left .2s ease-out, top .2s ease-out, transform .25s;
   }
+
   .overlay {
     position: fixed;
     inset: 0;
@@ -63,21 +123,58 @@
     align-items: center;
     justify-content: center;
     padding: 20px;
-    background: rgba(90, 15, 45, .55);
+    background: rgba(73, 52, 58, .48);
+    backdrop-filter: blur(5px);
+    -webkit-backdrop-filter: blur(5px);
   }
+
   .overlay.show { display: flex; }
+
   .popup {
     width: 100%;
-    max-width: 340px;
-    padding: 32px 24px;
-    background: #fff;
-    border-radius: 24px;
-    animation: pop .35s ease-out;
+    max-width: 350px;
+    padding: 30px 24px;
+    background: var(--white);
+    border: 1px solid rgba(184, 92, 112, .12);
+    border-radius: 28px;
+    box-shadow: 0 18px 55px rgba(73, 52, 58, .20);
+    animation: pop .35s cubic-bezier(.2,.8,.2,1);
   }
-  .popup h2 { font-size: 26px; margin: 12px 0 24px; }
-  #ok { background: #e8356d; color: #fff; }
-  @keyframes pop { from { transform: scale(.5); opacity: 0; } }
-  #cry { background: #ffd0de; overflow: hidden; }
+
+  .popup .emoji {
+    font-size: 62px;
+    margin-bottom: 8px;
+  }
+
+  .popup h2 {
+    color: var(--deep-rose);
+    font-size: 25px;
+    line-height: 1.3;
+    margin: 10px 0 22px;
+  }
+
+  .popup p {
+    font-size: 16px;
+    margin: -8px 0 22px;
+    min-height: 0;
+  }
+
+  @keyframes pop {
+    from { transform: scale(.72) translateY(12px); opacity: 0; }
+    to { transform: scale(1) translateY(0); opacity: 1; }
+  }
+
+  @keyframes cardIn {
+    from { transform: translateY(14px); opacity: 0; }
+    to { transform: translateY(0); opacity: 1; }
+  }
+
+  /* Crying-cat scene */
+  #cry {
+    background: rgba(248, 221, 227, .96);
+    overflow: hidden;
+  }
+
   #pleases {
     position: absolute;
     inset: 0;
@@ -86,23 +183,67 @@
     align-content: space-around;
     justify-content: space-around;
     overflow: hidden;
+    pointer-events: none;
   }
+
   #pleases span {
     padding: 4px;
     font-weight: bold;
-    color: #d62e66;
+    color: #c66b80;
     opacity: 0;
     animation: appear .3s forwards;
   }
-  @keyframes appear { to { opacity: .85; } }
-  #cry .popup { position: relative; max-width: 300px; box-shadow: 0 10px 40px rgba(120, 20, 60, .35); }
-  #cry h2 { margin-bottom: 16px; }
-  #catGif, #catDrawing { display: block; width: 180px; max-height: 180px; margin: 0 auto 8px; object-fit: contain; }
-  #catGif[hidden], #catDrawing[hidden] { display: none; }
-  .tear { animation: drop 1s ease-in infinite; }
+
+  @keyframes appear { to { opacity: .82; } }
+
+  #cry .popup, #happy .popup {
+    position: relative;
+    max-width: 330px;
+  }
+
+  #cry .popup {
+    box-shadow: 0 12px 42px rgba(120, 55, 75, .22);
+  }
+
+  #cry h2 { margin-bottom: 18px; }
+
+  #catDrawing, #happyCat {
+    display: block;
+    width: 180px;
+    max-height: 180px;
+    margin: 0 auto 8px;
+  }
+
+  .tear {
+    animation: drop 1s ease-in infinite;
+    transform-box: fill-box;
+    transform-origin: center;
+  }
+
   .tear.two { animation-delay: .5s; }
-  @keyframes drop { from { transform: translateY(0); opacity: 1; } to { transform: translateY(55px); opacity: 0; } }
-  #okCry { background: #e8356d; color: #fff; }
+
+  @keyframes drop {
+    from { transform: translateY(0); opacity: 1; }
+    to { transform: translateY(48px); opacity: 0; }
+  }
+
+  #happy {
+    background: rgba(255, 245, 242, .96);
+  }
+
+  #happy .popup {
+    box-shadow: 0 12px 42px rgba(120, 55, 75, .18);
+  }
+
+  #happy h2 { margin-bottom: 12px; }
+
+  #happy p {
+    color: var(--text);
+    font-size: 16px;
+    line-height: 1.55;
+    margin: 0 0 22px;
+  }
+
   .heart {
     z-index: 30;
     position: fixed;
@@ -110,7 +251,25 @@
     pointer-events: none;
     animation: float linear forwards;
   }
-  @keyframes float { to { transform: translateY(-120vh) rotate(360deg); } }
+
+  @keyframes float {
+    to { transform: translateY(-120vh) rotate(360deg); }
+  }
+
+  @media (max-width: 380px) {
+    .card { padding: 34px 18px; }
+    .buttons { gap: 12px; }
+    button { min-width: 104px; padding: 13px 18px; }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after {
+      animation-duration: .01ms !important;
+      animation-iteration-count: 1 !important;
+      scroll-behavior: auto !important;
+      transition-duration: .01ms !important;
+    }
+  }
 </style>
 </head>
 <body>
@@ -118,13 +277,14 @@
 <main class="card">
   <div class="emoji" id="emoji">🥺</div>
   <h1 id="question">Will you be my date?</h1>
-  <p id="message">Please choose wisely...</p>
+  <p id="message" aria-live="polite">Please choose wisely...</p>
   <div class="buttons" id="buttons">
     <button id="yes" type="button">Yes 💖</button>
     <button id="no" type="button">No 🙈</button>
   </div>
 </main>
 
+<!-- Playful popup after the Yes button finally gives up -->
 <div class="overlay" id="overlay">
   <div class="popup" role="dialog" aria-modal="true" aria-labelledby="gotcha">
     <div class="emoji">😏</div>
@@ -133,14 +293,14 @@
   </div>
 </div>
 
+<!-- Crying-cat scene after enough time has passed since the first No -->
 <div class="overlay" id="cry">
   <div id="pleases" aria-hidden="true"></div>
   <div class="popup" role="dialog" aria-modal="true" aria-labelledby="cryTitle">
-    <!-- To use your own GIF, upload a file named cat.gif beside index.html -->
-    <img id="catGif" alt="Crying cat" hidden>
-    <svg id="catDrawing" viewBox="0 0 200 180" role="img" aria-label="Crying cat">
+    <svg id="catDrawing" viewBox="0 0 200 180" role="img" aria-label="A crying orange cat">
       <path d="M40 80 L35 15 L85 45 Z M160 80 L165 15 L115 45 Z" fill="#f4a94e"/>
       <ellipse cx="100" cy="105" rx="75" ry="65" fill="#f4a94e"/>
+      <path d="M43 70 Q55 35 83 52 M157 70 Q145 35 117 52" fill="none" stroke="#e38d38" stroke-width="8" stroke-linecap="round"/>
       <circle cx="70" cy="95" r="19" fill="#2b1a12"/>
       <circle cx="130" cy="95" r="19" fill="#2b1a12"/>
       <circle cx="76" cy="88" r="7" fill="#fff"/>
@@ -158,6 +318,28 @@
   </div>
 </div>
 
+<!-- This appears only after she accepts from the crying-cat popup -->
+<div class="overlay" id="happy">
+  <div class="popup" role="dialog" aria-modal="true" aria-labelledby="happyTitle">
+    <svg id="happyCat" viewBox="0 0 200 180" role="img" aria-label="A happy blushing orange cat">
+      <path d="M40 80 L35 15 L85 45 Z M160 80 L165 15 L115 45 Z" fill="#f4a94e"/>
+      <ellipse cx="100" cy="105" rx="75" ry="65" fill="#f4a94e"/>
+      <path d="M43 70 Q55 35 83 52 M157 70 Q145 35 117 52" fill="none" stroke="#e38d38" stroke-width="8" stroke-linecap="round"/>
+      <path d="M55 94 Q70 108 85 94 M115 94 Q130 108 145 94" fill="none" stroke="#2b1a12" stroke-width="5" stroke-linecap="round"/>
+      <path d="M93 115 L107 115 L100 123 Z" fill="#d6546f"/>
+      <path d="M88 137 Q100 151 112 137" fill="none" stroke="#2b1a12" stroke-width="4" stroke-linecap="round"/>
+      <ellipse cx="57" cy="119" rx="13" ry="7" fill="#ef8797" opacity=".8"/>
+      <ellipse cx="143" cy="119" rx="13" ry="7" fill="#ef8797" opacity=".8"/>
+      <path d="M20 108 L49 112 M22 130 L50 126 M180 108 L151 112 M178 130 L150 126" stroke="#2b1a12" stroke-width="2" stroke-linecap="round"/>
+      <path d="M25 45 l5 -10 5 10 10 5 -10 5 -5 10 -5 -10 -10 -5z" fill="#e99aaa"/>
+      <path d="M165 42 l4 -8 4 8 8 4 -8 4 -4 8 -4 -8 -8 -4z" fill="#e99aaa"/>
+    </svg>
+    <h2 id="happyTitle">HEHEHE! 😏</h2>
+    <p>I knew you would say YES!<br><br>You really thought you could escape this date? Try harder next time. 😈💗</p>
+    <button id="okHappy" type="button">Okay, you got me! 💕</button>
+  </div>
+</div>
+
 <script>
   // ✏️ EDIT YOUR TEXT HERE
   const teases = [
@@ -170,64 +352,76 @@
     "You can't catch it HAHAHA",
     "Just say yes na 💕"
   ];
+
   const yesTeases = [
     "Hep hep! Not so fast 😝",
     "Hmm, are you really sure? Try again 👀"
   ];
-  // 📧 PASTE YOUR WEB3FORMS ACCESS KEY between the quotes
+
+  // 📧 Paste your Web3Forms access key between the quotes if you want email notifications.
+  // Leave the placeholder as-is if you don't need email notifications.
   const accessKey = "YOUR_ACCESS_KEY_HERE";
-  const cryAfter = 15000;    // crying cat shows this long after her first No (15000 = 15 seconds)
+
+  const cryAfter = 10000; // Crying cat appears 10 seconds after her first No.
   const finalTitle = "YAY!! 🎉";
-  const finalMessage = "It's a date! See you soon 💕";
-  const yesRunsNeeded = 2;   // Yes runs this many times before it gives up
-  const yesDelay = 500;      // wait before Yes runs (1000 = 1 second)
+  const finalMessage = "It's a date! See you beautiful 💕";
+  const yesRunsNeeded = 2; // Yes runs this many times before it gives up.
+  const yesDelay = 500;    // Wait before Yes runs (milliseconds).
 
   const yes = document.getElementById("yes");
   const no = document.getElementById("no");
   const message = document.getElementById("message");
   const overlay = document.getElementById("overlay");
+  const cry = document.getElementById("cry");
+  const happy = document.getElementById("happy");
+
   let noTries = 0;
   let yesClicks = 0;
   let yesBusy = false;
   let lastRun = 0;
   let cryTimer;
-
-  // Use cat.gif if you uploaded one, otherwise show the drawn cat
-  const catGif = document.getElementById("catGif");
-  catGif.onload = () => {
-    catGif.hidden = false;
-    document.getElementById("catDrawing").setAttribute("hidden", "");
-  };
-  catGif.src = "cat.gif";
+  let accepted = false;
 
   function showCry() {
-    document.getElementById("cry").classList.add("show");
+    if (accepted) return;
+
+    cry.classList.add("show");
     document.getElementById("okCry").focus();
+
     const wall = document.getElementById("pleases");
     const words = ["please", "PLEASE", "pleaseee", "please 🥺", "pls 😿"];
     const count = Math.ceil(window.innerWidth * window.innerHeight / 2600);
+
     for (let i = 0; i < count; i++) {
       const word = document.createElement("span");
       word.textContent = words[Math.floor(Math.random() * words.length)];
       word.style.fontSize = 14 + Math.random() * 16 + "px";
       word.style.rotate = Math.random() * 30 - 15 + "deg";
-      word.style.animationDelay = 1.5 + Math.random() * 3 + "s"; // cat first, then the pleases
+      word.style.animationDelay = 1.5 + Math.random() * 3 + "s";
       wall.appendChild(word);
     }
   }
 
-  // Where a button is (or is heading to)
+  // Where a button is (or is heading to).
   function area(button) {
     const r = button.getBoundingClientRect();
     if (!button.classList.contains("running")) return r;
+
     const grow = r.width / button.offsetWidth || 1;
     const cx = parseFloat(button.style.left) + button.offsetWidth / 2;
     const cy = parseFloat(button.style.top) + button.offsetHeight / 2;
-    const w = button.offsetWidth * grow, h = button.offsetHeight * grow;
-    return { left: cx - w / 2, right: cx + w / 2, top: cy - h / 2, bottom: cy + h / 2 };
+    const w = button.offsetWidth * grow;
+    const h = button.offsetHeight * grow;
+
+    return {
+      left: cx - w / 2,
+      right: cx + w / 2,
+      top: cy - h / 2,
+      bottom: cy + h / 2
+    };
   }
 
-  // Move a button to a random spot on screen, away from the other button and the finger
+  // Move a button to a random spot, away from the other button and the pointer.
   function move(button, other, scale, point) {
     if (!button.classList.contains("running")) {
       const start = button.getBoundingClientRect();
@@ -235,48 +429,59 @@
       button.style.top = start.top + (start.height - button.offsetHeight) / 2 + "px";
       document.body.appendChild(button);
       button.classList.add("running");
-      button.offsetWidth; // apply the start position before moving
+      button.offsetWidth;
     }
 
-    const w = button.offsetWidth * scale, h = button.offsetHeight * scale;
+    const w = button.offsetWidth * scale;
+    const h = button.offsetHeight * scale;
     const o = area(other);
     const from = area(button);
-    let x, y;
+    let x = 12;
+    let y = 12;
+
     for (let i = 0; i < 200; i++) {
-      x = 12 + Math.random() * (window.innerWidth - w - 24);
-      y = 12 + Math.random() * (window.innerHeight - h - 24);
-      const hitsOther = x < o.right + 20 && x + w > o.left - 20 &&
-                        y < o.bottom + 20 && y + h > o.top - 20;
+      x = 12 + Math.random() * Math.max(1, window.innerWidth - w - 24);
+      y = 12 + Math.random() * Math.max(1, window.innerHeight - h - 24);
+
+      const hitsOther =
+        x < o.right + 20 && x + w > o.left - 20 &&
+        y < o.bottom + 20 && y + h > o.top - 20;
+
       const px = point ? point.x : (from.left + from.right) / 2;
       const py = point ? point.y : (from.top + from.bottom) / 2;
+
       if (!hitsOther && Math.hypot(x + w / 2 - px, y + h / 2 - py) > 130) break;
     }
+
     button.style.left = x + (w - button.offsetWidth) / 2 + "px";
     button.style.top = y + (h - button.offsetHeight) / 2 + "px";
   }
 
-  // Email the answer to you
+  // Send an email notification if a Web3Forms access key has been added.
+  // The final romantic message stays on screen whether email is configured or not.
   async function sendAnswer() {
-    const failed = "It's a date! 💕 Screenshot this and send it to me 📸";
-    if (accessKey === "YOUR_ACCESS_KEY_HERE") {
-      message.textContent = failed;
-      return;
-    }
-    message.textContent = "Sending your answer... 💌";
+    if (accessKey === "YOUR_ACCESS_KEY_HERE") return;
+
     try {
-      const response = await fetch("https://api.web3forms.com/submit", {
+      await fetch("https://api.web3forms.com/submit", {
         method: "POST",
-        headers: { "Content-Type": "application/json", "Accept": "application/json" },
+        headers: {
+          "Content-Type": "application/json",
+          "Accept": "application/json"
+        },
         body: JSON.stringify({
           access_key: accessKey,
           subject: "SHE SAID YES! 💖",
-          message: "She said YES to your date! She pressed No " + noTries + " time(s). Sent: " + new Date().toLocaleString()
+          message:
+            "She said YES to your date! She pressed No " +
+            noTries +
+            " time(s). Sent: " +
+            new Date().toLocaleString()
         })
       });
-      const result = await response.json();
-      message.textContent = result.success ? finalMessage : failed;
     } catch (error) {
-      message.textContent = failed;
+      // The celebration still works even if the notification cannot be sent.
+      console.error("The email notification could not be sent.", error);
     }
   }
 
@@ -286,34 +491,41 @@
 
   function noRuns(event) {
     event.preventDefault();
+
     const now = Date.now();
-    if (now - lastRun < 250) return;
+    if (now - lastRun < 250 || accepted) return;
     lastRun = now;
 
     noTries++;
-    if (noTries === 1) cryTimer = setTimeout(showCry, cryAfter);
+    if (noTries === 1) {
+      cryTimer = setTimeout(showCry, cryAfter);
+    }
+
     message.textContent = teases[(noTries - 1) % teases.length];
     yes.style.transform = "scale(" + yesScale() + ")";
+
     const point = event.clientX ? { x: event.clientX, y: event.clientY } : null;
     move(no, yes, 1, point);
   }
 
-  no.addEventListener("pointerenter", noRuns); // mouse gets close
-  no.addEventListener("pointerdown", noRuns);  // finger tap
-  no.addEventListener("click", noRuns);        // keyboard
+  no.addEventListener("pointerenter", noRuns);
+  no.addEventListener("pointerdown", noRuns);
+  no.addEventListener("click", noRuns);
 
   yes.addEventListener("click", () => {
-    // ignore taps while Yes is about to run, or right after No moves
-    if (yesBusy || Date.now() - lastRun < 400) return;
+    if (yesBusy || accepted || Date.now() - lastRun < 400) return;
+
     yesClicks++;
 
     if (yesClicks <= yesRunsNeeded) {
       yesBusy = true;
       message.textContent = yesTeases[(yesClicks - 1) % yesTeases.length];
+
       setTimeout(() => {
         move(yes, no, yesScale());
         setTimeout(() => { yesBusy = false; }, 300);
       }, yesDelay);
+
       return;
     }
 
@@ -322,16 +534,42 @@
     document.getElementById("ok").focus();
   });
 
+  // Used by the regular "Gotchaa" popup.
   function accept() {
+    if (accepted) return;
+    accepted = true;
+
     clearTimeout(cryTimer);
     overlay.classList.remove("show");
-    document.getElementById("cry").remove();
+    cry.classList.remove("show");
+    happy.classList.remove("show");
+
+    finishCelebration();
+  }
+
+  // The crying-cat route gets one extra cheeky popup before the celebration.
+  function showHappyPopup() {
+    clearTimeout(cryTimer);
+    cry.classList.remove("show");
+
+    // Remove the wall of "please" text so it does not show behind the happy-cat popup.
+    document.getElementById("pleases").replaceChildren();
+
+    happy.classList.add("show");
+    document.getElementById("okHappy").focus();
+  }
+
+  function finishCelebration() {
     document.getElementById("emoji").textContent = "🥰";
     document.getElementById("question").textContent = finalTitle;
-    sendAnswer();
+    message.textContent = finalMessage;
+
     document.getElementById("buttons").remove();
     yes.remove();
     no.remove();
+
+    sendAnswer();
+
     for (let i = 0; i < 60; i++) {
       const heart = document.createElement("div");
       heart.className = "heart";
@@ -346,7 +584,8 @@
   }
 
   document.getElementById("ok").addEventListener("click", accept);
-  document.getElementById("okCry").addEventListener("click", accept);
+  document.getElementById("okCry").addEventListener("click", showHappyPopup);
+  document.getElementById("okHappy").addEventListener("click", accept);
 </script>
 </body>
 </html>
