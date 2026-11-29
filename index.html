@@ -1276,13 +1276,14 @@
 
     playAlertSound();
 
-    // Keep the black screen and angry cat visible for 10 seconds.
-angryHideTimer = setTimeout(() => {
-  scene.classList.remove("show");
-}, 5000);
+    // Keep the black screen and angry cat visible for 5 seconds.
+    angryHideTimer = setTimeout(() => {
+      scene.classList.remove("show");
+    }, 5000);
 
-// Show TIME'S UP immediately after 10 seconds.
-finalTimer = setTimeout(showFinalDecision, 5000);
+    // Show TIME'S UP immediately after 5 seconds.
+    finalTimer = setTimeout(showFinalDecision, 5000);
+  }
 
   // Final timeout popup.
   function showFinalDecision() {
