@@ -381,6 +381,39 @@
     cursor: wait;
   }
 
+  /* Exit-intent crying cat popup */
+  #exitPrompt {
+    z-index: 50;
+    background: rgba(248, 221, 227, .96);
+  }
+
+  #exitPrompt .popup {
+    max-width: 350px;
+    box-shadow: 0 12px 42px rgba(120, 55, 75, .22);
+  }
+
+  #exitPrompt .exit-message {
+    font-size: 15px;
+    line-height: 1.6;
+    min-height: 0;
+    margin: 0 0 22px;
+    color: var(--muted);
+  }
+
+  #exitPrompt h2 {
+    margin-bottom: 12px;
+  }
+
+  #exitPrompt button {
+    background: var(--deep-rose);
+    color: white;
+    box-shadow: 0 7px 16px rgba(184, 92, 112, .22);
+  }
+
+  #exitPrompt button:hover {
+    background: #a94d63;
+  }
+
   @keyframes pop {
     from { transform: scale(.72) translateY(12px); opacity: 0; }
     to { transform: scale(1) translateY(0); opacity: 1; }
@@ -612,6 +645,57 @@
   </div>
 </div>
 
+<!-- Crying cat when she tries to leave -->
+<div class="overlay" id="exitPrompt">
+  <div class="popup" role="dialog" aria-modal="true" aria-labelledby="exitTitle">
+
+    <svg viewBox="0 0 200 180" width="180" height="180"
+         role="img" aria-label="A crying orange cat">
+
+      <path d="M40 80 L35 15 L85 45 Z M160 80 L165 15 L115 45 Z"
+            fill="#f4a94e"/>
+
+      <ellipse cx="100" cy="105" rx="75" ry="65" fill="#f4a94e"/>
+
+      <path d="M43 70 Q55 35 83 52 M157 70 Q145 35 117 52"
+            fill="none" stroke="#e38d38" stroke-width="8"
+            stroke-linecap="round"/>
+
+      <circle cx="70" cy="95" r="19" fill="#2b1a12"/>
+      <circle cx="130" cy="95" r="19" fill="#2b1a12"/>
+
+      <circle cx="76" cy="88" r="7" fill="#fff"/>
+      <circle cx="136" cy="88" r="7" fill="#fff"/>
+
+      <path d="M93 118 L107 118 L100 126 Z" fill="#d6546f"/>
+
+      <path d="M85 145 Q100 128 115 145"
+            fill="none" stroke="#2b1a12" stroke-width="4"
+            stroke-linecap="round"/>
+
+      <path class="tear" d="M65 112 q-10 16 0 20 q10 -4 0 -20"
+            fill="#4fb8ff"/>
+
+      <path class="tear two" d="M135 112 q-10 16 0 20 q10 -4 0 -20"
+            fill="#4fb8ff"/>
+
+    </svg>
+
+    <h2 id="exitTitle">WAITTT!! 😿</h2>
+
+    <p class="exit-message" id="exitMessage">
+      PLEASE DON'T LEAVE ME! 🥺
+      I haven't even gotten my answer yet...
+      Are you really going to leave me here crying? 😭
+    </p>
+
+    <button id="stayButton" type="button">
+      Okay, okay! I'll stay! 💗
+    </button>
+
+  </div>
+</div>
+
 <!-- Optional message popup after the YES celebration -->
 <div class="overlay" id="messagePrompt">
   <div class="popup" role="dialog" aria-modal="true" aria-labelledby="noteTitle">
@@ -668,6 +752,7 @@
   const cry = document.getElementById("cry");
   const happy = document.getElementById("happy");
   const messagePrompt = document.getElementById("messagePrompt");
+  const exitPrompt = document.getElementById("exitPrompt");
 
   let noTries = 0;
   let yesClicks = 0;
@@ -675,6 +760,19 @@
   let lastRun = 0;
   let cryTimer;
   let accepted = false;
+
+  // Exit-intent messages.
+  let exitAttempts = 0;
+
+  const exitMessages = [
+    "PLEASE DON'T LEAVE ME! 🥺 I haven't even gotten my answer yet... Are you really going to leave me here crying? 😭",
+
+    "WAITTT! I'M NOT DONE BEGGING! 😿 Please stay a little longer. My tiny heart can't take this! 💔",
+
+    "NOOOO! DON'T GO! 😭 I promise I'll be good. Just give me one little answer, pleaseee! 🥺",
+
+    "LOOK AT MY TEARS! 😿 Are you really going to abandon this poor little cat? Please stay! 💗"
+  ];
 
   // Quiet, slow-moving hearts in the background.
   function createAmbientHearts() {
@@ -712,6 +810,32 @@
       word.style.animationDelay = 1.5 + Math.random() * 3 + "s";
       wall.appendChild(word);
     }
+  }
+
+  // Show the crying cat when she tries to leave.
+  function showExitPopup() {
+    if (accepted || exitPrompt.classList.contains("show")) return;
+
+    const title = document.getElementById("exitTitle");
+    const text = document.getElementById("exitMessage");
+
+    const index = Math.min(exitAttempts, exitMessages.length - 1);
+
+    title.textContent = exitAttempts === 0
+      ? "WAITTT!! 😿"
+      : "PLEASE STAY!! 😭";
+
+    text.textContent = exitMessages[index];
+
+    exitAttempts++;
+
+    exitPrompt.classList.add("show");
+    document.getElementById("stayButton").focus();
+  }
+
+  // Close the exit popup.
+  function stayOnPage() {
+    exitPrompt.classList.remove("show");
   }
 
   // Where a button is (or is heading to).
@@ -896,15 +1020,15 @@
     move(no, yes, 1, point);
   }
 
-// Desktop: Keep running whenever the mouse approaches No.
-no.addEventListener("mouseenter", (event) => {
-  noRuns(event);
-});
+  // Desktop: Keep running whenever the mouse approaches No.
+  no.addEventListener("mouseenter", (event) => {
+    noRuns(event);
+  });
 
-// Mobile: Run away when the No button is touched.
-no.addEventListener("touchstart", (event) => {
-  noRuns(event);
-}, { passive: false });
+  // Mobile: Run away when the No button is touched.
+  no.addEventListener("touchstart", (event) => {
+    noRuns(event);
+  }, { passive: false });
 
   yes.addEventListener("click", () => {
     if (yesBusy || accepted || Date.now() - lastRun < 400) return;
@@ -937,6 +1061,7 @@ no.addEventListener("touchstart", (event) => {
     overlay.classList.remove("show");
     cry.classList.remove("show");
     happy.classList.remove("show");
+    exitPrompt.classList.remove("show");
 
     finishCelebration();
   }
@@ -1002,6 +1127,32 @@ no.addEventListener("touchstart", (event) => {
       document.getElementById("loveNote").focus();
     }, 1800);
   }
+
+  // DESKTOP: Detect when the mouse moves toward the top of the browser.
+  document.addEventListener("mouseout", (event) => {
+    if (
+      !accepted &&
+      event.clientY <= 0 &&
+      !event.relatedTarget
+    ) {
+      showExitPopup();
+    }
+  });
+
+  // MOBILE: Detect the browser Back button.
+  history.pushState({ date101: true }, "", location.href);
+
+  window.addEventListener("popstate", () => {
+    if (!accepted) {
+      showExitPopup();
+
+      // Add a history entry so another Back attempt can be detected.
+      history.pushState({ date101: true }, "", location.href);
+    }
+  });
+
+  // Exit popup button.
+  document.getElementById("stayButton").addEventListener("click", stayOnPage);
 
   document.getElementById("ok").addEventListener("click", accept);
   document.getElementById("okCry").addEventListener("click", showHappyPopup);
