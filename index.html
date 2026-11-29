@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -380,7 +379,7 @@
     cursor: wait;
   }
 
-  /* NEW: Simple error-alert exit popup */
+  /* Error-alert exit popup */
   #exitPrompt {
     z-index: 50;
     background: rgba(73, 52, 58, .42);
@@ -396,7 +395,6 @@
     animation: alertPop .3s cubic-bezier(.2,.8,.2,1);
   }
 
-  /* Replace the usual love-note decoration with alert styling */
   #exitPrompt .popup::before {
     content: "WARNING • DATE101 ALERT";
     top: 17px;
@@ -582,67 +580,105 @@
     transition: width .25s linear;
   }
 
-  /* Angry flying cat */
+  /* Growing angry cat head */
   #angryScene {
     display: none;
     position: fixed;
-    z-index: 35;
+    z-index: 65;
     inset: 0;
     overflow: hidden;
     pointer-events: none;
-  }
-
-  #angryScene.show { display: block; }
-
-  .angry-flyer {
-    position: absolute;
-    top: 35%;
-    left: -340px;
-    display: flex;
     align-items: center;
-    gap: 12px;
-    animation: angryFly 4.2s cubic-bezier(.35,.05,.65,.95) forwards;
+    justify-content: center;
+    flex-direction: column;
+    background: rgba(120, 20, 35, .13);
   }
 
-  .angry-cat {
-    font-size: clamp(75px, 16vw, 125px);
-    filter: drop-shadow(0 7px 5px rgba(73,52,58,.15));
-    transform: scaleX(-1);
+  #angryScene.show {
+    display: flex;
   }
 
-  .angry-bubble {
+  .angry-message {
     position: relative;
-    padding: 14px 17px;
-    border: 2px solid #b85c70;
-    border-radius: 18px;
-    background: white;
-    color: #a33e57;
-    font-size: clamp(14px, 3.5vw, 19px);
+    z-index: 2;
+    width: 100%;
+    padding: 0 15px;
+    color: #a52e49;
+    font-size: clamp(25px, 7vw, 48px);
+    font-weight: 1000;
+    line-height: 1.2;
+    text-align: center;
+    text-shadow: 2px 3px 0 white;
+    margin-bottom: 15px;
+  }
+
+  .angry-letter {
+    display: inline-block;
+    opacity: 0;
+    transform: scale(.2) translateY(15px);
+    animation: angryLetter .12s ease-out forwards;
+  }
+
+  @keyframes angryLetter {
+    to {
+      opacity: 1;
+      transform: scale(1) translateY(0);
+    }
+  }
+
+  .angry-head {
+    font-size: clamp(80px, 23vw, 180px);
+    line-height: 1;
+    transform: scale(.08) rotate(-15deg);
+    opacity: 0;
+    filter: drop-shadow(0 12px 12px rgba(80, 10, 25, .25));
+  }
+
+  #angryScene.show .angry-head {
+    animation:
+      angryGrow 2.2s cubic-bezier(.15,.85,.25,1.2) forwards,
+      angryShake .35s ease-in-out 2.2s infinite;
+  }
+
+  @keyframes angryGrow {
+    0% {
+      transform: scale(.08) rotate(-15deg);
+      opacity: 0;
+    }
+    45% {
+      opacity: 1;
+      transform: scale(.65) rotate(8deg);
+    }
+    75% {
+      transform: scale(1.15) rotate(-5deg);
+    }
+    100% {
+      opacity: 1;
+      transform: scale(1) rotate(0);
+    }
+  }
+
+  @keyframes angryShake {
+    0%, 100% { transform: scale(1) rotate(0); }
+    25% { transform: scale(1.04) rotate(-5deg); }
+    75% { transform: scale(1.04) rotate(5deg); }
+  }
+
+  .angry-subtext {
+    margin-top: 15px;
+    color: #8f3449;
+    font-size: clamp(14px, 4vw, 19px);
     font-weight: 900;
-    white-space: nowrap;
-    box-shadow: 0 7px 20px rgba(73,52,58,.15);
-    transform: rotate(-4deg);
+    opacity: 0;
+    text-shadow: 0 1px white;
   }
 
-  .angry-bubble::after {
-    content: "";
-    position: absolute;
-    left: -9px;
-    top: 50%;
-    width: 15px;
-    height: 15px;
-    background: white;
-    border-left: 2px solid #b85c70;
-    border-bottom: 2px solid #b85c70;
-    transform: translateY(-50%) rotate(45deg);
+  #angryScene.show .angry-subtext {
+    animation: angrySubtext .5s ease 1.5s forwards;
   }
 
-  @keyframes angryFly {
-    0% { left: -340px; transform: translateY(0) rotate(-7deg); }
-    25% { transform: translateY(-35px) rotate(5deg); }
-    50% { transform: translateY(25px) rotate(-5deg); }
-    75% { transform: translateY(-25px) rotate(6deg); }
-    100% { left: calc(100% + 340px); transform: translateY(0) rotate(0); }
+  @keyframes angrySubtext {
+    to { opacity: 1; }
   }
 
   /* TIME'S UP popup */
@@ -774,8 +810,6 @@
     button { min-width: 104px; padding: 13px 18px; }
     #messagePrompt .popup { padding: 42px 18px 24px; }
     .note-buttons { gap: 8px; }
-    .angry-flyer { top: 30%; }
-    .angry-bubble { padding: 11px 12px; }
     #exitPrompt .popup { padding: 30px 19px 24px; }
   }
 
@@ -870,12 +904,11 @@
   </div>
 </div>
 
-<!-- Angry flying cat -->
+<!-- Growing angry cat head -->
 <div id="angryScene" aria-hidden="true">
-  <div class="angry-flyer">
-    <div class="angry-cat">🐈</div>
-    <div class="angry-bubble">SAY YES ALREADY!! 😾</div>
-  </div>
+  <div class="angry-message" id="angryMessage"></div>
+  <div class="angry-head" id="angryHead">😾</div>
+  <div class="angry-subtext">I'M LOSING MY PATIENCE!! 💢</div>
 </div>
 
 <!-- Guilt-trip meter -->
@@ -906,20 +939,16 @@
   </div>
 </div>
 
-<!-- NEW: Error-alert design when she tries to leave -->
+<!-- Error-alert design when she tries to leave -->
 <div class="overlay" id="exitPrompt">
   <div class="popup" role="alertdialog" aria-modal="true" aria-labelledby="exitTitle" aria-describedby="exitMessage">
-
     <div class="exit-alert-icon" aria-hidden="true">⚠️</div>
-
     <h2 id="exitTitle">WAITTT!! 😿</h2>
-
     <p class="exit-message" id="exitMessage">
       PLEASE DON'T LEAVE ME! 🥺
       I haven't even gotten my answer yet...
       Are you really going to leave me here crying? 😭
     </p>
-
     <button id="stayButton" type="button">
       Okay, okay! I'll stay! 💗
     </button>
@@ -952,7 +981,7 @@
 </div>
 
 <script>
-  // ✏️ EDIT YOUR TEXT HERE
+  // EDIT YOUR TEXT HERE
   const teases = [
     "Oops, too slow! 😜",
     "Are you sure? 🥺",
@@ -1002,6 +1031,7 @@
   let finalTimer;
   let meterInterval;
   let angryHideTimer;
+  let angryTextTimer;
   let accepted = false;
   let celebrationWasForced = false;
   let escalationStarted = false;
@@ -1073,6 +1103,7 @@
     clearTimeout(angryTimer);
     clearTimeout(finalTimer);
     clearTimeout(angryHideTimer);
+    clearInterval(angryTextTimer);
     clearInterval(meterInterval);
 
     angryScene.classList.remove("show");
@@ -1158,14 +1189,13 @@
     }
   }
 
-  // NEW: A short descending error-style sound for the exit alert.
+  // A short descending error-style sound for the exit alert.
   function playExitErrorSound() {
     try {
       const context = getAudioContext();
       if (!context) return;
 
       const playErrorSequence = () => {
-        // Three descending warning tones, like a small system error.
         const notes = [
           { frequency: 880, start: 0, duration: 0.16 },
           { frequency: 660, start: 0.19, duration: 0.16 },
@@ -1204,24 +1234,44 @@
     }
   }
 
-  // Angry flying cat appears.
+  // Growing angry cat head appears with gradually appearing text.
   function showAngryCat() {
     if (accepted) return;
 
     cry.classList.remove("show");
     document.getElementById("pleases").replaceChildren();
 
-    // Restart the flying animation.
-    angryScene.classList.remove("show");
-    void angryScene.offsetWidth;
-    angryScene.classList.add("show");
+    const scene = document.getElementById("angryScene");
+    const messageElement = document.getElementById("angryMessage");
+    const head = document.getElementById("angryHead");
+
+    const text = "SAY YES ALREADY!! 😾";
+
+    // Reset the animation.
+    scene.classList.remove("show");
+    messageElement.replaceChildren();
+
+    head.style.animation = "none";
+    void head.offsetWidth;
+    head.style.animation = "";
+
+    // Reveal the message letter by letter.
+    [...text].forEach((letter, index) => {
+      const span = document.createElement("span");
+      span.className = "angry-letter";
+      span.textContent = letter === " " ? "\u00A0" : letter;
+      span.style.animationDelay = (index * 0.09) + "s";
+      messageElement.appendChild(span);
+    });
+
+    scene.classList.add("show");
 
     playAlertSound();
 
-    // Hide the flying cat after its animation.
+    // Hide the angry cat after its animation.
     angryHideTimer = setTimeout(() => {
-      angryScene.classList.remove("show");
-    }, 4300);
+      scene.classList.remove("show");
+    }, 5500);
 
     // Final decision appears 15 seconds after the angry cat.
     finalTimer = setTimeout(showFinalDecision, finalAfterAngry);
@@ -1267,7 +1317,6 @@
 
     exitPrompt.classList.add("show");
 
-    // Play the error-style sound when the alert appears.
     playExitErrorSound();
 
     document.getElementById("stayButton").focus();
