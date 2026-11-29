@@ -6,6 +6,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#fff5f2">
 <title>I have a question 💌</title>
+
 <style>
   :root {
     --cream: #fff5f2;
@@ -303,7 +304,7 @@
 
   /* Optional message popup */
   #messagePrompt {
-    z-index: 40;
+    z-index: 90;
   }
 
   #messagePrompt .popup {
@@ -345,9 +346,7 @@
     margin-bottom: 9px;
   }
 
-  #loveNote::placeholder {
-    color: #b69da3;
-  }
+  #loveNote::placeholder { color: #b69da3; }
 
   #loveNote:focus {
     border-color: var(--rose);
@@ -381,15 +380,63 @@
     cursor: wait;
   }
 
-  /* Exit-intent crying cat popup */
+  /* NEW: Simple error-alert exit popup */
   #exitPrompt {
     z-index: 50;
-    background: rgba(248, 221, 227, .96);
+    background: rgba(73, 52, 58, .42);
   }
 
   #exitPrompt .popup {
     max-width: 350px;
-    box-shadow: 0 12px 42px rgba(120, 55, 75, .22);
+    padding: 32px 25px 27px;
+    background: #ffffff;
+    border: 1px solid #f0c5cd;
+    border-radius: 20px;
+    box-shadow: 0 18px 55px rgba(73, 52, 58, .25);
+    animation: alertPop .3s cubic-bezier(.2,.8,.2,1);
+  }
+
+  /* Replace the usual love-note decoration with alert styling */
+  #exitPrompt .popup::before {
+    content: "WARNING • DATE101 ALERT";
+    top: 17px;
+    color: #b85c70;
+    font-size: 10px;
+    letter-spacing: 1.7px;
+  }
+
+  #exitPrompt .popup::after {
+    content: "!";
+    top: -13px;
+    right: 16px;
+    width: 31px;
+    height: 31px;
+    border: 3px solid #ffffff;
+    border-radius: 50%;
+    background: #e6a33c;
+    color: #ffffff;
+    font-size: 19px;
+    font-weight: 900;
+  }
+
+  .exit-alert-icon {
+    width: 76px;
+    height: 76px;
+    display: grid;
+    place-items: center;
+    margin: 17px auto 13px;
+    border: 1px solid #f2d49b;
+    border-radius: 20px;
+    background: #fff8e9;
+    font-size: 43px;
+    line-height: 1;
+    box-shadow: 0 5px 14px rgba(180, 130, 50, .10);
+  }
+
+  #exitPrompt h2 {
+    color: #b85c70;
+    font-size: 25px;
+    margin: 5px 0 12px;
   }
 
   #exitPrompt .exit-message {
@@ -400,28 +447,18 @@
     color: var(--muted);
   }
 
-  #exitPrompt h2 {
-    margin-bottom: 12px;
-  }
-
   #exitPrompt button {
     background: var(--deep-rose);
     color: white;
     box-shadow: 0 7px 16px rgba(184, 92, 112, .22);
   }
 
-  #exitPrompt button:hover {
-    background: #a94d63;
-  }
+  #exitPrompt button:hover { background: #a94d63; }
 
-  @keyframes pop {
-    from { transform: scale(.72) translateY(12px); opacity: 0; }
-    to { transform: scale(1) translateY(0); opacity: 1; }
-  }
-
-  @keyframes cardIn {
-    from { transform: translateY(14px); opacity: 0; }
-    to { transform: translateY(0); opacity: 1; }
+  @keyframes alertPop {
+    0% { transform: scale(.88) translateY(10px); opacity: 0; }
+    65% { transform: scale(1.025); opacity: 1; }
+    100% { transform: scale(1) translateY(0); opacity: 1; }
   }
 
   /* Crying-cat scene */
@@ -484,6 +521,7 @@
 
   #happy {
     background: rgba(255, 245, 242, .96);
+    z-index: 30;
   }
 
   #happy .popup {
@@ -497,6 +535,179 @@
     font-size: 16px;
     line-height: 1.55;
     margin: 0 0 22px;
+  }
+
+  /* Guilt-trip meter */
+  #guiltMeter {
+    display: none;
+    position: fixed;
+    z-index: 60;
+    left: 50%;
+    bottom: 18px;
+    transform: translateX(-50%);
+    width: min(390px, calc(100% - 30px));
+    padding: 13px 16px 14px;
+    border: 1px solid rgba(184, 92, 112, .2);
+    border-radius: 18px;
+    background: rgba(255,255,255,.96);
+    box-shadow: 0 8px 30px rgba(133, 65, 82, .16);
+    text-align: left;
+  }
+
+  #guiltMeter.show { display: block; }
+
+  #guiltText {
+    display: block;
+    margin-bottom: 9px;
+    color: var(--deep-rose);
+    font-size: 12px;
+    line-height: 1.4;
+    font-weight: bold;
+    text-align: center;
+  }
+
+  .meter-track {
+    width: 100%;
+    height: 11px;
+    overflow: hidden;
+    border-radius: 99px;
+    background: #f6e4e8;
+  }
+
+  #meterFill {
+    width: 2%;
+    height: 100%;
+    border-radius: inherit;
+    background: linear-gradient(90deg, #f2b6c2, #b85c70);
+    transition: width .25s linear;
+  }
+
+  /* Angry flying cat */
+  #angryScene {
+    display: none;
+    position: fixed;
+    z-index: 35;
+    inset: 0;
+    overflow: hidden;
+    pointer-events: none;
+  }
+
+  #angryScene.show { display: block; }
+
+  .angry-flyer {
+    position: absolute;
+    top: 35%;
+    left: -340px;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    animation: angryFly 4.2s cubic-bezier(.35,.05,.65,.95) forwards;
+  }
+
+  .angry-cat {
+    font-size: clamp(75px, 16vw, 125px);
+    filter: drop-shadow(0 7px 5px rgba(73,52,58,.15));
+    transform: scaleX(-1);
+  }
+
+  .angry-bubble {
+    position: relative;
+    padding: 14px 17px;
+    border: 2px solid #b85c70;
+    border-radius: 18px;
+    background: white;
+    color: #a33e57;
+    font-size: clamp(14px, 3.5vw, 19px);
+    font-weight: 900;
+    white-space: nowrap;
+    box-shadow: 0 7px 20px rgba(73,52,58,.15);
+    transform: rotate(-4deg);
+  }
+
+  .angry-bubble::after {
+    content: "";
+    position: absolute;
+    left: -9px;
+    top: 50%;
+    width: 15px;
+    height: 15px;
+    background: white;
+    border-left: 2px solid #b85c70;
+    border-bottom: 2px solid #b85c70;
+    transform: translateY(-50%) rotate(45deg);
+  }
+
+  @keyframes angryFly {
+    0% { left: -340px; transform: translateY(0) rotate(-7deg); }
+    25% { transform: translateY(-35px) rotate(5deg); }
+    50% { transform: translateY(25px) rotate(-5deg); }
+    75% { transform: translateY(-25px) rotate(6deg); }
+    100% { left: calc(100% + 340px); transform: translateY(0) rotate(0); }
+  }
+
+  /* TIME'S UP popup */
+  #finalDecision {
+    z-index: 70;
+    background: rgba(73, 52, 58, .62);
+  }
+
+  #finalDecision .popup {
+    max-width: 370px;
+    border: 2px solid #e99aaa;
+    box-shadow: 0 18px 60px rgba(73,52,58,.3);
+  }
+
+  #finalDecision .emoji {
+    font-size: 68px;
+  }
+
+  #finalDecision h2 {
+    color: #b33e59;
+    font-size: 28px;
+    margin-bottom: 12px;
+  }
+
+  #finalDecision p {
+    color: var(--text);
+    font-size: 16px;
+    line-height: 1.6;
+    margin: 0 0 22px;
+  }
+
+  #timeoutButton {
+    background: var(--deep-rose);
+    color: white;
+    box-shadow: 0 7px 16px rgba(184, 92, 112, .22);
+  }
+
+  /* Detective cat return popup */
+  #detectivePrompt {
+    z-index: 100;
+    background: rgba(73, 52, 58, .58);
+  }
+
+  #detectivePrompt .popup {
+    max-width: 360px;
+  }
+
+  #detectivePrompt .emoji {
+    font-size: 68px;
+  }
+
+  #detectivePrompt h2 {
+    font-size: 25px;
+    margin-bottom: 12px;
+  }
+
+  #detectivePrompt p {
+    font-size: 16px;
+    line-height: 1.5;
+    margin: 0 0 22px;
+  }
+
+  #detectiveButton {
+    background: var(--deep-rose);
+    color: white;
   }
 
   .heart {
@@ -547,12 +758,25 @@
     50% { transform: translateY(-6px) rotate(1deg); }
   }
 
+  @keyframes pop {
+    from { transform: scale(.72) translateY(12px); opacity: 0; }
+    to { transform: scale(1) translateY(0); opacity: 1; }
+  }
+
+  @keyframes cardIn {
+    from { transform: translateY(14px); opacity: 0; }
+    to { transform: translateY(0); opacity: 1; }
+  }
+
   @media (max-width: 380px) {
     .card { padding: 34px 18px; }
     .buttons { gap: 12px; }
     button { min-width: 104px; padding: 13px 18px; }
     #messagePrompt .popup { padding: 42px 18px 24px; }
     .note-buttons { gap: 8px; }
+    .angry-flyer { top: 30%; }
+    .angry-bubble { padding: 11px 12px; }
+    #exitPrompt .popup { padding: 30px 19px 24px; }
   }
 
   @media (prefers-reduced-motion: reduce) {
@@ -565,6 +789,7 @@
   }
 </style>
 </head>
+
 <body>
 
 <main class="card">
@@ -586,7 +811,7 @@
   </div>
 </main>
 
-<!-- Playful popup after the Yes button finally gives up -->
+<!-- Original Gotcha popup -->
 <div class="overlay" id="overlay">
   <div class="popup" role="dialog" aria-modal="true" aria-labelledby="gotcha">
     <div class="emoji">😏</div>
@@ -595,7 +820,7 @@
   </div>
 </div>
 
-<!-- Crying-cat scene after enough time has passed since the first No -->
+<!-- Crying cat after 10 seconds -->
 <div class="overlay" id="cry">
   <div id="pleases" aria-hidden="true"></div>
 
@@ -622,7 +847,7 @@
   </div>
 </div>
 
-<!-- This appears only after she accepts from the crying-cat popup -->
+<!-- Happy cat popup -->
 <div class="overlay" id="happy">
   <div class="popup" role="dialog" aria-modal="true" aria-labelledby="happyTitle">
     <svg id="happyCat" viewBox="0 0 200 180" role="img" aria-label="A happy blushing orange cat">
@@ -645,41 +870,47 @@
   </div>
 </div>
 
-<!-- Crying cat when she tries to leave -->
+<!-- Angry flying cat -->
+<div id="angryScene" aria-hidden="true">
+  <div class="angry-flyer">
+    <div class="angry-cat">🐈</div>
+    <div class="angry-bubble">SAY YES ALREADY!! 😾</div>
+  </div>
+</div>
+
+<!-- Guilt-trip meter -->
+<div id="guiltMeter" aria-live="polite">
+  <span id="guiltText">My heart is currently 2%... PLEASE SAY SOMETHING! 😭</span>
+  <div class="meter-track">
+    <div id="meterFill"></div>
+  </div>
+</div>
+
+<!-- TIME'S UP popup -->
+<div class="overlay" id="finalDecision">
+  <div class="popup" role="dialog" aria-modal="true" aria-labelledby="finalDecisionTitle">
+    <div class="emoji">😾</div>
+    <h2 id="finalDecisionTitle">TIME'S UP!! 😾</h2>
+    <p>You've taken too long. I'll decide for you. It's a YES! 💗</p>
+    <button id="timeoutButton" type="button">Click this button to exit 😇</button>
+  </div>
+</div>
+
+<!-- Detective cat when she returns -->
+<div class="overlay" id="detectivePrompt">
+  <div class="popup" role="dialog" aria-modal="true" aria-labelledby="detectiveTitle">
+    <div class="emoji">🕵️🐱</div>
+    <h2 id="detectiveTitle">AHA! I FOUND YOU! 😼</h2>
+    <p>You thought you could escape? I was waiting for you! 👀💕</p>
+    <button id="detectiveButton" type="button">You caught me! 😹</button>
+  </div>
+</div>
+
+<!-- NEW: Error-alert design when she tries to leave -->
 <div class="overlay" id="exitPrompt">
-  <div class="popup" role="dialog" aria-modal="true" aria-labelledby="exitTitle">
+  <div class="popup" role="alertdialog" aria-modal="true" aria-labelledby="exitTitle" aria-describedby="exitMessage">
 
-    <svg viewBox="0 0 200 180" width="180" height="180"
-         role="img" aria-label="A crying orange cat">
-
-      <path d="M40 80 L35 15 L85 45 Z M160 80 L165 15 L115 45 Z"
-            fill="#f4a94e"/>
-
-      <ellipse cx="100" cy="105" rx="75" ry="65" fill="#f4a94e"/>
-
-      <path d="M43 70 Q55 35 83 52 M157 70 Q145 35 117 52"
-            fill="none" stroke="#e38d38" stroke-width="8"
-            stroke-linecap="round"/>
-
-      <circle cx="70" cy="95" r="19" fill="#2b1a12"/>
-      <circle cx="130" cy="95" r="19" fill="#2b1a12"/>
-
-      <circle cx="76" cy="88" r="7" fill="#fff"/>
-      <circle cx="136" cy="88" r="7" fill="#fff"/>
-
-      <path d="M93 118 L107 118 L100 126 Z" fill="#d6546f"/>
-
-      <path d="M85 145 Q100 128 115 145"
-            fill="none" stroke="#2b1a12" stroke-width="4"
-            stroke-linecap="round"/>
-
-      <path class="tear" d="M65 112 q-10 16 0 20 q10 -4 0 -20"
-            fill="#4fb8ff"/>
-
-      <path class="tear two" d="M135 112 q-10 16 0 20 q10 -4 0 -20"
-            fill="#4fb8ff"/>
-
-    </svg>
+    <div class="exit-alert-icon" aria-hidden="true">⚠️</div>
 
     <h2 id="exitTitle">WAITTT!! 😿</h2>
 
@@ -692,21 +923,22 @@
     <button id="stayButton" type="button">
       Okay, okay! I'll stay! 💗
     </button>
-
   </div>
 </div>
 
-<!-- Optional message popup after the YES celebration -->
+<!-- Optional message popup -->
 <div class="overlay" id="messagePrompt">
   <div class="popup" role="dialog" aria-modal="true" aria-labelledby="noteTitle">
     <div class="emoji">💌</div>
     <h2 id="noteTitle">One more little thing...</h2>
-    <p class="note-description">Would you like to leave me a message? 🥺</p>
+    <p class="note-description">
+      Want to complain, curse me for being this possessive, or leave me something sweet? HAHAHA 💗
+    </p>
 
     <textarea
       id="loveNote"
       maxlength="2000"
-      placeholder="Write something for me..."
+      placeholder="You can say anything... even curse me HAHAHA 😭"
       aria-label="Your message"
     ></textarea>
 
@@ -739,7 +971,10 @@
 
   const accessKey = "e8f2a79f-fc36-43f6-a20d-3fe8d58b21a9";
 
+  // TIMING SETTINGS
   const cryAfter = 10000;
+  const angryAfter = 20000;
+  const finalAfterAngry = 15000;
   const finalTitle = "YAY!! 🎉";
   const finalMessage = "It's a date! See you beautiful 💕";
   const yesRunsNeeded = 2;
@@ -753,24 +988,33 @@
   const happy = document.getElementById("happy");
   const messagePrompt = document.getElementById("messagePrompt");
   const exitPrompt = document.getElementById("exitPrompt");
+  const angryScene = document.getElementById("angryScene");
+  const finalDecision = document.getElementById("finalDecision");
+  const detectivePrompt = document.getElementById("detectivePrompt");
+  const guiltMeter = document.getElementById("guiltMeter");
 
   let noTries = 0;
   let yesClicks = 0;
   let yesBusy = false;
   let lastRun = 0;
   let cryTimer;
+  let angryTimer;
+  let finalTimer;
+  let meterInterval;
+  let angryHideTimer;
   let accepted = false;
+  let celebrationWasForced = false;
+  let escalationStarted = false;
+  let escalationStartTime = 0;
+  let audioContext = null;
 
   // Exit-intent messages.
   let exitAttempts = 0;
 
   const exitMessages = [
     "PLEASE DON'T LEAVE ME! 🥺 I haven't even gotten my answer yet... Are you really going to leave me here crying? 😭",
-
     "WAITTT! I'M NOT DONE BEGGING! 😿 Please stay a little longer. My tiny heart can't take this! 💔",
-
     "NOOOO! DON'T GO! 😭 I promise I'll be good. Just give me one little answer, pleaseee! 🥺",
-
     "LOOK AT MY TEARS! 😿 Are you really going to abandon this poor little cat? Please stay! 💗"
   ];
 
@@ -792,6 +1036,51 @@
 
   createAmbientHearts();
 
+  // Start the guilt meter and the timed cat sequence.
+  function startEscalation() {
+    if (escalationStarted || accepted) return;
+
+    escalationStarted = true;
+    escalationStartTime = Date.now();
+
+    guiltMeter.classList.add("show");
+    updateGuiltMeter();
+
+    meterInterval = setInterval(updateGuiltMeter, 250);
+
+    cryTimer = setTimeout(showCry, cryAfter);
+  }
+
+  function updateGuiltMeter() {
+    if (!escalationStarted || accepted) return;
+
+    const totalTime = cryAfter + angryAfter + finalAfterAngry;
+    const elapsed = Date.now() - escalationStartTime;
+
+    const percent = Math.min(
+      100,
+      Math.max(2, Math.round(2 + (elapsed / totalTime) * 98))
+    );
+
+    document.getElementById("meterFill").style.width = percent + "%";
+    document.getElementById("guiltText").textContent =
+      "My heart is currently " + percent + "%... PLEASE SAY SOMETHING! 😭";
+  }
+
+  // Stop every escalation timer.
+  function stopEscalation() {
+    clearTimeout(cryTimer);
+    clearTimeout(angryTimer);
+    clearTimeout(finalTimer);
+    clearTimeout(angryHideTimer);
+    clearInterval(meterInterval);
+
+    angryScene.classList.remove("show");
+    guiltMeter.classList.remove("show");
+    finalDecision.classList.remove("show");
+    cry.classList.remove("show");
+  }
+
   function showCry() {
     if (accepted) return;
 
@@ -810,11 +1099,158 @@
       word.style.animationDelay = 1.5 + Math.random() * 3 + "s";
       wall.appendChild(word);
     }
+
+    // The angry cat appears 20 seconds after the crying cat.
+    angryTimer = setTimeout(showAngryCat, angryAfter);
   }
 
-  // Show the crying cat when she tries to leave.
+  // Shared audio setup.
+  function getAudioContext() {
+    const AudioContextClass =
+      window.AudioContext || window.webkitAudioContext;
+
+    if (!AudioContextClass) return null;
+
+    if (!audioContext) {
+      audioContext = new AudioContextClass();
+    }
+
+    return audioContext;
+  }
+
+  // Play a short alert sound when the angry cat appears.
+  function playAlertSound() {
+    try {
+      const context = getAudioContext();
+      if (!context) return;
+
+      const play = () => {
+        const notes = [660, 880, 660];
+
+        notes.forEach((frequency, index) => {
+          const startTime = context.currentTime + index * 0.18;
+
+          const oscillator = context.createOscillator();
+          const gain = context.createGain();
+
+          oscillator.type = "square";
+          oscillator.frequency.setValueAtTime(frequency, startTime);
+
+          gain.gain.setValueAtTime(0.0001, startTime);
+          gain.gain.exponentialRampToValueAtTime(0.12, startTime + 0.02);
+          gain.gain.exponentialRampToValueAtTime(0.0001, startTime + 0.14);
+
+          oscillator.connect(gain);
+          gain.connect(context.destination);
+
+          oscillator.start(startTime);
+          oscillator.stop(startTime + 0.15);
+        });
+      };
+
+      if (context.state === "suspended") {
+        context.resume().then(play).catch(() => {});
+      } else {
+        play();
+      }
+    } catch (error) {
+      console.log("Alert sound could not play:", error);
+    }
+  }
+
+  // NEW: A short descending error-style sound for the exit alert.
+  function playExitErrorSound() {
+    try {
+      const context = getAudioContext();
+      if (!context) return;
+
+      const playErrorSequence = () => {
+        // Three descending warning tones, like a small system error.
+        const notes = [
+          { frequency: 880, start: 0, duration: 0.16 },
+          { frequency: 660, start: 0.19, duration: 0.16 },
+          { frequency: 440, start: 0.40, duration: 0.28 }
+        ];
+
+        notes.forEach((note) => {
+          const startTime = context.currentTime + note.start;
+
+          const oscillator = context.createOscillator();
+          const gain = context.createGain();
+
+          oscillator.type = "square";
+          oscillator.frequency.setValueAtTime(note.frequency, startTime);
+
+          gain.gain.setValueAtTime(0.0001, startTime);
+          gain.gain.exponentialRampToValueAtTime(0.10, startTime + 0.025);
+          gain.gain.setValueAtTime(0.10, startTime + note.duration - 0.04);
+          gain.gain.exponentialRampToValueAtTime(0.0001, startTime + note.duration);
+
+          oscillator.connect(gain);
+          gain.connect(context.destination);
+
+          oscillator.start(startTime);
+          oscillator.stop(startTime + note.duration);
+        });
+      };
+
+      if (context.state === "suspended") {
+        context.resume().then(playErrorSequence).catch(() => {});
+      } else {
+        playErrorSequence();
+      }
+    } catch (error) {
+      console.log("Exit error sound could not play:", error);
+    }
+  }
+
+  // Angry flying cat appears.
+  function showAngryCat() {
+    if (accepted) return;
+
+    cry.classList.remove("show");
+    document.getElementById("pleases").replaceChildren();
+
+    // Restart the flying animation.
+    angryScene.classList.remove("show");
+    void angryScene.offsetWidth;
+    angryScene.classList.add("show");
+
+    playAlertSound();
+
+    // Hide the flying cat after its animation.
+    angryHideTimer = setTimeout(() => {
+      angryScene.classList.remove("show");
+    }, 4300);
+
+    // Final decision appears 15 seconds after the angry cat.
+    finalTimer = setTimeout(showFinalDecision, finalAfterAngry);
+  }
+
+  // Final timeout popup.
+  function showFinalDecision() {
+    if (accepted) return;
+
+    clearInterval(meterInterval);
+    document.getElementById("meterFill").style.width = "100%";
+    document.getElementById("guiltText").textContent =
+      "My heart is at 100%... YOU HAVE TO DECIDE NOW! 😭";
+
+    angryScene.classList.remove("show");
+    cry.classList.remove("show");
+
+    finalDecision.classList.add("show");
+    document.getElementById("timeoutButton").focus();
+  }
+
+  // Show the error alert when she tries to leave.
   function showExitPopup() {
-    if (accepted || exitPrompt.classList.contains("show")) return;
+    if (
+      accepted ||
+      exitPrompt.classList.contains("show") ||
+      finalDecision.classList.contains("show") ||
+      detectivePrompt.classList.contains("show")
+    ) return;
 
     const title = document.getElementById("exitTitle");
     const text = document.getElementById("exitMessage");
@@ -830,10 +1266,13 @@
     exitAttempts++;
 
     exitPrompt.classList.add("show");
+
+    // Play the error-style sound when the alert appears.
+    playExitErrorSound();
+
     document.getElementById("stayButton").focus();
   }
 
-  // Close the exit popup.
   function stayOnPage() {
     exitPrompt.classList.remove("show");
   }
@@ -857,7 +1296,7 @@
     };
   }
 
-  // Move a button to a random spot, away from the other button and the pointer.
+  // Move a button away from the other button and the pointer.
   function move(button, other, scale, point) {
     if (!button.classList.contains("running")) {
       const start = button.getBoundingClientRect();
@@ -967,7 +1406,11 @@
             "She left you a little message! 💗\n\n" +
             "Her message:\n" + note +
             "\n\n-------------------------\n" +
-            "Date accepted: YES 💖\n" +
+            (
+              celebrationWasForced
+                ? "Ending: Playful timeout prank (not a confirmed YES)\n"
+                : "Date accepted: YES 💖\n"
+            ) +
             "Number of No attempts: " + noTries +
             "\nMessage sent: " + new Date().toLocaleString()
         })
@@ -1010,7 +1453,7 @@
     noTries++;
 
     if (noTries === 1) {
-      cryTimer = setTimeout(showCry, cryAfter);
+      startEscalation();
     }
 
     message.textContent = teases[(noTries - 1) % teases.length];
@@ -1020,18 +1463,21 @@
     move(no, yes, 1, point);
   }
 
-  // Desktop: Keep running whenever the mouse approaches No.
+  // Desktop: Run away whenever the mouse approaches No.
   no.addEventListener("mouseenter", (event) => {
     noRuns(event);
   });
 
-  // Mobile: Run away when the No button is touched.
+  // Mobile: Run away when No is touched.
   no.addEventListener("touchstart", (event) => {
     noRuns(event);
   }, { passive: false });
 
   yes.addEventListener("click", () => {
     if (yesBusy || accepted || Date.now() - lastRun < 400) return;
+
+    // Clicking Yes stops the timed cat escalation.
+    stopEscalation();
 
     yesClicks++;
 
@@ -1047,28 +1493,32 @@
       return;
     }
 
-    clearTimeout(cryTimer);
     overlay.classList.add("show");
     document.getElementById("ok").focus();
   });
 
-  // Used by the regular "Gotchaa" popup.
+  // Normal YES acceptance.
   function accept() {
     if (accepted) return;
-    accepted = true;
 
-    clearTimeout(cryTimer);
+    accepted = true;
+    celebrationWasForced = false;
+
+    stopEscalation();
+
     overlay.classList.remove("show");
     cry.classList.remove("show");
     happy.classList.remove("show");
     exitPrompt.classList.remove("show");
+    finalDecision.classList.remove("show");
+    detectivePrompt.classList.remove("show");
 
     finishCelebration();
   }
 
-  // The crying-cat route gets one extra cheeky popup before the celebration.
+  // The crying-cat route gets one extra popup.
   function showHappyPopup() {
-    clearTimeout(cryTimer);
+    stopEscalation();
     cry.classList.remove("show");
 
     document.getElementById("pleases").replaceChildren();
@@ -1077,23 +1527,57 @@
     document.getElementById("okHappy").focus();
   }
 
+  // TIME'S UP button: playful forced ending, not a real YES notification.
+  function timeoutPrank() {
+    if (accepted) return;
+
+    accepted = true;
+    celebrationWasForced = true;
+
+    stopEscalation();
+
+    finalDecision.classList.remove("show");
+    overlay.classList.remove("show");
+    cry.classList.remove("show");
+    happy.classList.remove("show");
+    exitPrompt.classList.remove("show");
+    detectivePrompt.classList.remove("show");
+
+    finishCelebration();
+  }
+
   function finishCelebration() {
     document.querySelector(".eyebrow")?.remove();
     document.querySelector(".envelope-wrap")?.remove();
 
-    document.getElementById("emoji").textContent = "🥰";
-    document.getElementById("question").textContent = finalTitle;
-    message.textContent = finalMessage;
+    document.getElementById("emoji").textContent =
+      celebrationWasForced ? "😈" : "🥰";
+
+    document.getElementById("question").textContent =
+      celebrationWasForced ? "YOU SAID YES! 💖" : finalTitle;
+
+    message.textContent =
+      celebrationWasForced
+        ? "See you beautiful! I got you HAHAHA! 😈💕"
+        : finalMessage;
 
     document.getElementById("buttons").remove();
     yes.remove();
     no.remove();
 
-    // Send the original YES notification.
-    sendAnswer();
+    // Only send a YES email for the normal YES route.
+    if (!celebrationWasForced) {
+      sendAnswer();
+    }
 
-    // A little burst of confetti layered with the original floating hearts.
-    const confettiColors = ["#e99aaa", "#b85c70", "#f8dde3", "#f4c66a", "#ffffff"];
+    // Confetti.
+    const confettiColors = [
+      "#e99aaa",
+      "#b85c70",
+      "#f8dde3",
+      "#f4c66a",
+      "#ffffff"
+    ];
 
     for (let i = 0; i < 90; i++) {
       const piece = document.createElement("span");
@@ -1108,6 +1592,7 @@
       piece.addEventListener("animationend", () => piece.remove());
     }
 
+    // Floating hearts.
     for (let i = 0; i < 60; i++) {
       const heart = document.createElement("div");
       heart.className = "heart";
@@ -1121,7 +1606,7 @@
       heart.addEventListener("animationend", () => heart.remove());
     }
 
-    // Let the celebration appear first, then show the optional message prompt.
+    // Show the optional message box after the celebration.
     setTimeout(() => {
       messagePrompt.classList.add("show");
       document.getElementById("loveNote").focus();
@@ -1145,18 +1630,45 @@
   window.addEventListener("popstate", () => {
     if (!accepted) {
       showExitPopup();
-
-      // Add a history entry so another Back attempt can be detected.
       history.pushState({ date101: true }, "", location.href);
     }
   });
 
-  // Exit popup button.
+  // Remember when the visitor leaves and show the detective cat on return.
+  window.addEventListener("pagehide", () => {
+    try {
+      sessionStorage.setItem("date101VisitorLeft", "yes");
+    } catch (error) {
+      console.log("Session storage unavailable.");
+    }
+  });
+
+  window.addEventListener("pageshow", () => {
+    try {
+      const visitorLeft = sessionStorage.getItem("date101VisitorLeft");
+
+      if (visitorLeft === "yes") {
+        sessionStorage.removeItem("date101VisitorLeft");
+        detectivePrompt.classList.add("show");
+        document.getElementById("detectiveButton").focus();
+      }
+    } catch (error) {
+      console.log("Session storage unavailable.");
+    }
+  });
+
+  // Popup buttons.
   document.getElementById("stayButton").addEventListener("click", stayOnPage);
 
   document.getElementById("ok").addEventListener("click", accept);
   document.getElementById("okCry").addEventListener("click", showHappyPopup);
   document.getElementById("okHappy").addEventListener("click", accept);
+
+  document.getElementById("timeoutButton").addEventListener("click", timeoutPrank);
+
+  document.getElementById("detectiveButton").addEventListener("click", () => {
+    detectivePrompt.classList.remove("show");
+  });
 
   document.getElementById("sendNote").addEventListener("click", sendLoveNote);
 
@@ -1165,5 +1677,6 @@
     messagePrompt.classList.remove("show");
   });
 </script>
+
 </body>
 </html>
