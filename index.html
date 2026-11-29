@@ -580,7 +580,7 @@
     transition: width .25s linear;
   }
 
-  /* Growing angry cat head */
+  /* Angry cat scene with a dramatic black background */
   #angryScene {
     display: none;
     position: fixed;
@@ -591,7 +591,7 @@
     align-items: center;
     justify-content: center;
     flex-direction: column;
-    background: rgba(120, 20, 35, .13);
+    background: #000000;
   }
 
   #angryScene.show {
@@ -603,12 +603,12 @@
     z-index: 2;
     width: 100%;
     padding: 0 15px;
-    color: #a52e49;
+    color: #ff405f;
     font-size: clamp(25px, 7vw, 48px);
     font-weight: 1000;
     line-height: 1.2;
     text-align: center;
-    text-shadow: 2px 3px 0 white;
+    text-shadow: 0 0 12px rgba(255, 40, 80, .65);
     margin-bottom: 15px;
   }
 
@@ -627,34 +627,38 @@
   }
 
   .angry-head {
-    font-size: clamp(80px, 23vw, 180px);
+    font-size: clamp(150px, 55vw, 360px);
     line-height: 1;
-    transform: scale(.08) rotate(-15deg);
+    display: block;
+    transform: scale(.02) rotate(-20deg);
     opacity: 0;
-    filter: drop-shadow(0 12px 12px rgba(80, 10, 25, .25));
+    filter: drop-shadow(0 16px 18px rgba(255, 30, 70, .25));
+    transform-origin: center;
+    will-change: transform, opacity;
   }
 
   #angryScene.show .angry-head {
     animation:
-      angryGrow 2.2s cubic-bezier(.15,.85,.25,1.2) forwards,
-      angryShake .35s ease-in-out 2.2s infinite;
+      angryGrow 2.4s cubic-bezier(.12,.9,.25,1.15) forwards,
+      angryShake .38s ease-in-out 2.4s infinite;
   }
 
   @keyframes angryGrow {
     0% {
-      transform: scale(.08) rotate(-15deg);
+      transform: scale(.02) rotate(-20deg);
       opacity: 0;
     }
     45% {
+      transform: scale(.7) rotate(9deg);
       opacity: 1;
-      transform: scale(.65) rotate(8deg);
     }
-    75% {
-      transform: scale(1.15) rotate(-5deg);
+    78% {
+      transform: scale(1.2) rotate(-6deg);
+      opacity: 1;
     }
     100% {
-      opacity: 1;
       transform: scale(1) rotate(0);
+      opacity: 1;
     }
   }
 
@@ -666,11 +670,11 @@
 
   .angry-subtext {
     margin-top: 15px;
-    color: #8f3449;
+    color: #ff7890;
     font-size: clamp(14px, 4vw, 19px);
     font-weight: 900;
     opacity: 0;
-    text-shadow: 0 1px white;
+    text-shadow: 0 0 10px rgba(255, 40, 80, .5);
   }
 
   #angryScene.show .angry-subtext {
@@ -679,6 +683,10 @@
 
   @keyframes angrySubtext {
     to { opacity: 1; }
+  }
+
+  @media (max-width: 480px) {
+    .angry-head { font-size: clamp(150px, 58vw, 270px); }
   }
 
   /* TIME'S UP popup */
@@ -1268,10 +1276,10 @@
 
     playAlertSound();
 
-    // Hide the angry cat after its animation.
+    // Keep the black screen and angry cat visible for 15 seconds.
     angryHideTimer = setTimeout(() => {
       scene.classList.remove("show");
-    }, 5500);
+    }, 15000);
 
     // Final decision appears 15 seconds after the angry cat.
     finalTimer = setTimeout(showFinalDecision, finalAfterAngry);
