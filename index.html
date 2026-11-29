@@ -1011,7 +1011,7 @@
   // TIMING SETTINGS
   const cryAfter = 10000;
   const angryAfter = 20000;
-  const finalAfterAngry = 10000;
+  const finalAfterAngry = 5000;
   const finalTitle = "YAY!! 🎉";
   const finalMessage = "It's a date! See you beautiful 💕";
   const yesRunsNeeded = 2;
@@ -1279,10 +1279,10 @@
     // Keep the black screen and angry cat visible for 10 seconds.
 angryHideTimer = setTimeout(() => {
   scene.classList.remove("show");
-}, 10000);
+}, 5000);
 
 // Show TIME'S UP immediately after 10 seconds.
-finalTimer = setTimeout(showFinalDecision, 10000);
+finalTimer = setTimeout(showFinalDecision, 5000);
 
   // Final timeout popup.
   function showFinalDecision() {
